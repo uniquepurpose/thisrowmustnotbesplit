@@ -34,10 +34,44 @@
       background-size: auto, 42px 42px, 42px 42px, auto;
     }
 
+    #lan-network {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 800ms ease;
+    }
+
     main {
+      position: relative;
+      z-index: 2;
       width: min(1080px, 100%);
       padding: clamp(28px, 5vw, 64px) clamp(18px, 5vw, 64px);
       text-align: center;
+    }
+
+    .lan-live-badge {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 18px;
+      color: #75c7ff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .lan-live-dot {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: #55f2c2;
+      box-shadow: 0 0 12px rgba(85, 242, 194, 0.8);
     }
 
     .eyebrow {
@@ -278,9 +312,527 @@
       }
     }
 
+    body.lan-live {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(112, 72, 255, 0.24), transparent 32rem),
+        radial-gradient(circle at 85% 75%, rgba(0, 229, 255, 0.2), transparent 30rem),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        #050b16;
+      background-size: auto, auto, 42px 42px, 42px 42px, auto;
+    }
+
+    body.lan-live::before {
+      content: "";
+      position: fixed;
+      inset: -20%;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        115deg,
+        transparent 25%,
+        rgba(0, 229, 255, 0.12) 42%,
+        rgba(112, 72, 255, 0.16) 55%,
+        rgba(255, 61, 189, 0.1) 68%,
+        transparent 82%
+      );
+      background-size: 220% 220%;
+      mix-blend-mode: screen;
+      animation: lan-aurora 7s ease-in-out infinite;
+    }
+
+    body.lan-live::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.025) 0,
+        rgba(255, 255, 255, 0.025) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+
+    body.lan-live #lan-network {
+      opacity: 0.9;
+    }
+
+    body.lan-live .lan-live-badge {
+      display: inline-flex;
+    }
+
+    body.lan-live .lan-live-dot {
+      animation: lan-badge-pulse 1.8s ease-in-out infinite;
+    }
+
+    body.lan-live .eyebrow::before {
+      background: #55f2c2;
+      box-shadow: 0 0 18px rgba(85, 242, 194, 0.9);
+    }
+
+    body.lan-live h1 .split {
+      position: relative;
+      animation: lan-title-glow 3.2s ease-in-out infinite;
+    }
+
+    body.lan-live h1 .split::before,
+    body.lan-live h1 .split::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.lan-live h1 .split::before {
+      color: #00e5ff;
+      animation: lan-glitch-cyan 3.8s steps(1, end) infinite;
+    }
+
+    body.lan-live h1 .split::after {
+      color: #ff3dbd;
+      animation: lan-glitch-magenta 3.8s steps(1, end) infinite;
+    }
+
+    body.lan-live .seat-panel {
+      border-color: rgba(53, 167, 255, 0.75);
+      animation: lan-panel-glow 3.2s ease-in-out infinite;
+    }
+
+    body.lan-live .seat-panel::after {
+      content: "";
+      position: absolute;
+      z-index: 5;
+      top: -35%;
+      right: 0;
+      left: 0;
+      height: 36%;
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        transparent,
+        rgba(117, 199, 255, 0.08) 35%,
+        rgba(117, 199, 255, 0.32) 50%,
+        rgba(117, 199, 255, 0.08) 65%,
+        transparent
+      );
+      animation: lan-panel-scan 3.4s linear infinite;
+    }
+
+    body.lan-live .seat-row .seat:nth-child(-n+6) {
+      animation: move-left 5.6s ease-in-out infinite, lan-seat-rgb 3.2s linear infinite;
+    }
+
+    body.lan-live .seat-row .seat:nth-child(n+7) {
+      animation: move-right 5.6s ease-in-out infinite, lan-seat-rgb 3.2s linear infinite;
+    }
+
+    @keyframes lan-aurora {
+      0%, 100% {
+        background-position: 0% 50%;
+        transform: translate3d(-2%, 0, 0) scale(1);
+      }
+      50% {
+        background-position: 100% 50%;
+        transform: translate3d(2%, 0, 0) scale(1.08);
+      }
+    }
+
+    @keyframes lan-badge-pulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 10px rgba(85, 242, 194, 0.55);
+      }
+      50% {
+        transform: scale(1.5);
+        box-shadow: 0 0 30px rgba(85, 242, 194, 1);
+      }
+    }
+
+    @keyframes lan-title-glow {
+      0%, 100% { text-shadow: 0 0 42px rgba(57, 169, 255, 0.45); }
+      50% { text-shadow: 0 0 70px rgba(0, 229, 255, 0.85), 0 0 110px rgba(255, 61, 189, 0.35); }
+    }
+
+    @keyframes lan-glitch-cyan {
+      0%, 80%, 88%, 100% {
+        opacity: 0;
+        transform: translate(0);
+        clip-path: inset(0);
+      }
+      81% {
+        opacity: 0.85;
+        transform: translate(-9px, 2px);
+        clip-path: inset(12% 0 58% 0);
+      }
+      83% {
+        opacity: 0.65;
+        transform: translate(7px, -2px);
+        clip-path: inset(62% 0 8% 0);
+      }
+      85% {
+        opacity: 0.8;
+        transform: translate(-5px, 1px);
+        clip-path: inset(38% 0 32% 0);
+      }
+      87% {
+        opacity: 0.55;
+        transform: translate(3px, -1px);
+        clip-path: inset(72% 0 4% 0);
+      }
+    }
+
+    @keyframes lan-glitch-magenta {
+      0%, 80%, 88%, 100% {
+        opacity: 0;
+        transform: translate(0);
+        clip-path: inset(0);
+      }
+      81% {
+        opacity: 0.7;
+        transform: translate(9px, -2px);
+        clip-path: inset(55% 0 15% 0);
+      }
+      83% {
+        opacity: 0.85;
+        transform: translate(-7px, 2px);
+        clip-path: inset(18% 0 55% 0);
+      }
+      85% {
+        opacity: 0.65;
+        transform: translate(5px, -1px);
+        clip-path: inset(72% 0 4% 0);
+      }
+      87% {
+        opacity: 0.75;
+        transform: translate(-3px, 1px);
+        clip-path: inset(32% 0 40% 0);
+      }
+    }
+
+    @keyframes lan-panel-glow {
+      0%, 100% {
+        transform: translateY(0);
+        box-shadow: 0 0 45px rgba(21, 157, 255, 0.25), 0 24px 80px rgba(0, 0, 0, 0.28);
+      }
+      50% {
+        transform: translateY(-4px);
+        box-shadow: 0 0 90px rgba(112, 72, 255, 0.45), 0 24px 80px rgba(0, 0, 0, 0.28);
+      }
+    }
+
+    @keyframes lan-panel-scan {
+      from { transform: translateY(0); }
+      to { transform: translateY(560%); }
+    }
+
+    @keyframes lan-seat-rgb {
+      0%, 100% {
+        filter: hue-rotate(0deg) brightness(1.15);
+        box-shadow: 0 0 14px rgba(21, 157, 255, 0.55), inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+      }
+      35% {
+        filter: hue-rotate(85deg) brightness(1.55);
+        box-shadow: 0 0 30px rgba(0, 229, 255, 0.9), 0 0 52px rgba(0, 229, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+      }
+      70% {
+        filter: hue-rotate(-55deg) brightness(1.35);
+        box-shadow: 0 0 28px rgba(255, 61, 189, 0.75), 0 0 50px rgba(255, 61, 189, 0.3), inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+      }
+    }
+
+    .retro-layer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    body.lan-live .retro-layer {
+      display: block;
+    }
+
+    .sprite-defs {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .retro-object {
+      position: absolute;
+      animation: retro-float var(--float-duration, 5s) ease-in-out var(--float-delay, 0s) infinite;
+      will-change: transform;
+    }
+
+    .retro-object svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      transform: rotate(var(--tilt, 0deg));
+    }
+
+    .pixel-sprite {
+      shape-rendering: crispEdges;
+      image-rendering: pixelated;
+    }
+
+    .bomberman {
+      --tilt: -4deg;
+      left: 5vw;
+      top: 15vh;
+      width: clamp(48px, 6vw, 76px);
+      filter: drop-shadow(0 0 10px rgba(85, 214, 255, 0.35));
+    }
+
+    .bomb {
+      width: clamp(24px, 3vw, 40px);
+      filter: drop-shadow(0 0 8px rgba(255, 157, 0, 0.45));
+    }
+
+    .bomb-one {
+      --tilt: 8deg;
+      left: 11vw;
+      top: 29vh;
+    }
+
+    .bomb-two {
+      --tilt: -10deg;
+      right: 7vw;
+      top: 42vh;
+    }
+
+    .bomb-three {
+      --tilt: 12deg;
+      left: 4vw;
+      top: 39vh;
+      width: clamp(20px, 2.4vw, 32px);
+    }
+
+    .tetris {
+      width: clamp(58px, 8vw, 104px);
+    }
+
+    .tetris-t {
+      --tilt: -8deg;
+      right: 6vw;
+      top: 12vh;
+      filter: drop-shadow(0 0 10px rgba(174, 93, 255, 0.55));
+    }
+
+    .tetris-s {
+      --tilt: 7deg;
+      left: 5vw;
+      top: 53vh;
+      filter: drop-shadow(0 0 10px rgba(85, 242, 194, 0.5));
+    }
+
+    .tetris-l {
+      --tilt: 10deg;
+      right: 7vw;
+      bottom: 15vh;
+      filter: drop-shadow(0 0 10px rgba(255, 157, 0, 0.5));
+    }
+
+    .pingpong {
+      font-size: clamp(30px, 4vw, 52px);
+      line-height: 1;
+      filter: drop-shadow(0 0 9px rgba(255, 255, 255, 0.35));
+    }
+
+    .pingpong-one {
+      right: 17vw;
+      top: 30vh;
+    }
+
+    .pingpong-two {
+      left: 15vw;
+      bottom: 18vh;
+    }
+
+    .mercenary {
+      left: 18px;
+      bottom: 16px;
+      width: clamp(104px, 12vw, 164px);
+      filter: drop-shadow(0 0 12px rgba(255, 90, 54, 0.25));
+    }
+
+    .merc-visor,
+    .merc-core {
+      filter: drop-shadow(0 0 5px rgba(255, 90, 54, 0.9));
+    }
+
+    .muzzle-flash {
+      transform-box: fill-box;
+      transform-origin: center;
+      filter: drop-shadow(0 0 8px #ff9d00);
+      animation: muzzle-flash 0.55s steps(2, end) infinite;
+    }
+
+    .rocket-launch {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      transform-origin: 0 0;
+      pointer-events: none;
+    }
+
+    .rocket {
+      position: absolute;
+      left: 0;
+      top: -13px;
+      width: 56px;
+      height: 26px;
+      opacity: 0;
+      animation: rocket-flight 2.7s linear var(--rocket-delay, 0s) infinite;
+      will-change: transform, opacity;
+    }
+
+    .rocket-body {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 20%, 62% 10%, 84% 16%, 100% 50%, 84% 84%, 62% 90%, 0 80%);
+      background:
+        radial-gradient(circle at 84% 50%, #ffffff 0%, #fff3b0 20%, #ffd75a 38%, rgba(255, 157, 0, 0) 70%),
+        linear-gradient(90deg, #7a1f12, #ff5a1f 42%, #ff9d00 78%, #ffd75a);
+      filter: drop-shadow(0 0 8px #ff7b00) drop-shadow(0 0 18px rgba(255, 90, 0, 0.75));
+    }
+
+    .rocket::before {
+      content: "";
+      position: absolute;
+      right: calc(100% - 8px);
+      top: 7px;
+      width: 104px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(to left, rgba(255, 177, 64, 0.8), rgba(160, 150, 145, 0.42) 42%, rgba(100, 110, 120, 0.16) 72%, transparent);
+      filter: blur(2px);
+    }
+
+    .rocket::after {
+      content: "";
+      position: absolute;
+      left: -14px;
+      top: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff3b0 0%, #ffd75a 28%, #ff7b00 58%, rgba(255, 90, 0, 0) 100%);
+      box-shadow: 0 0 18px #ff9d00;
+      animation: exhaust-flicker 0.12s steps(2, end) infinite;
+    }
+
+    @keyframes retro-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-14px); }
+    }
+
+    @keyframes rocket-flight {
+      0% {
+        transform: translateX(0) scale(0.65);
+        opacity: 0;
+      }
+      6% { opacity: 1; }
+      70% { opacity: 1; }
+      100% {
+        transform: translateX(var(--rocket-distance, 120vw)) scale(1);
+        opacity: 0;
+      }
+    }
+
+    @keyframes muzzle-flash {
+      0%, 100% {
+        transform: scale(0.6);
+        opacity: 0.25;
+      }
+      50% {
+        transform: scale(1.4);
+        opacity: 1;
+      }
+    }
+
+    @keyframes exhaust-flicker {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+
+    @media (max-width: 700px) {
+      .retro-layer {
+        opacity: 0.72;
+      }
+
+      .bomberman {
+        left: 12px;
+        top: 13vh;
+        width: 46px;
+      }
+
+      .bomb-one {
+        left: 74px;
+        top: 25vh;
+      }
+
+      .bomb-two {
+        right: 14px;
+        top: 36vh;
+      }
+
+      .bomb-three {
+        display: none;
+      }
+
+      .tetris-t {
+        right: 12px;
+        top: 10vh;
+        width: 58px;
+      }
+
+      .tetris-s {
+        left: 12px;
+        top: 52vh;
+        width: 54px;
+      }
+
+      .tetris-l {
+        right: 14px;
+        bottom: 16vh;
+        width: 50px;
+      }
+
+      .pingpong-one {
+        right: 20vw;
+        top: 28vh;
+      }
+
+      .pingpong-two {
+        left: 20vw;
+        bottom: 22vh;
+      }
+
+      .mercenary {
+        left: 10px;
+        bottom: 10px;
+        width: 104px;
+      }
+    }
+
     @media (max-width: 480px) {
       .panel-meta {
         font-size: 0.54rem;
+      }
+
+      .lan-live-badge {
+        font-size: 0.58rem;
+        letter-spacing: 0.13em;
       }
 
       @keyframes move-left {
@@ -307,17 +859,151 @@
         transform: scaleX(1);
         opacity: 1;
       }
+
+      body.lan-live .seat-panel::after,
+      body.lan-live h1 .split::before,
+      body.lan-live h1 .split::after {
+        display: none;
+      }
+
+      .rocket-launch {
+        display: none !important;
+      }
     }
   </style>
 </head>
 <body>
+  <canvas id="lan-network" aria-hidden="true"></canvas>
+
+  <div class="retro-layer" aria-hidden="true">
+    <svg class="sprite-defs" aria-hidden="true" width="0" height="0">
+      <defs>
+        <g id="bomberman-sprite">
+          <path fill="#f4f7fb" d="M5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM6 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1z"/>
+          <path fill="#16324f" d="M4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1z"/>
+          <path fill="#0b1724" d="M4 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM6 6h1v1h-1zM9 6h1v1h-1z"/>
+          <path fill="#55d6ff" d="M5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1z"/>
+          <path fill="#f2b38a" d="M4 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM11 8h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1z"/>
+          <path fill="#1976d2" d="M4 9h1v1h-1zM5 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1z"/>
+          <path fill="#ffd54a" d="M4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1z"/>
+          <path fill="#f28c28" d="M7 8h1v1h-1zM8 8h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1z"/>
+        </g>
+        <g id="bomb-sprite">
+          <path fill="#f4f7fb" d="M3 6h1v1h-1z"/>
+          <path fill="#16324f" d="M4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1z"/>
+          <path fill="#ffd54a" d="M9 0h1v1h-1zM10 0h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM8 2h1v1h-1z"/>
+          <path fill="#f28c28" d="M10 1h1v1h-1zM11 1h1v1h-1zM7 2h1v1h-1zM11 2h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM8 4h1v1h-1z"/>
+          <path fill="#111827" d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM2 6h1v1h-1zM9 6h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1z"/>
+          <path fill="#7c8da0" d="M4 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1z"/>
+          <path fill="#ef4444" d="M9 2h1v1h-1zM10 2h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1z"/>
+        </g>
+      </defs>
+    </svg>
+
+    <div class="retro-object bomberman" style="--float-duration: 4.6s; --float-delay: -1.2s;">
+      <svg class="pixel-sprite" viewBox="0 0 16 18"><use href="#bomberman-sprite"/></svg>
+    </div>
+    <div class="retro-object bomb bomb-one" style="--float-duration: 3.9s; --float-delay: -0.4s;">
+      <svg class="pixel-sprite" viewBox="0 0 12 12"><use href="#bomb-sprite"/></svg>
+    </div>
+    <div class="retro-object bomb bomb-two" style="--float-duration: 5.2s; --float-delay: -2s;">
+      <svg class="pixel-sprite" viewBox="0 0 12 12"><use href="#bomb-sprite"/></svg>
+    </div>
+    <div class="retro-object bomb bomb-three" style="--float-duration: 4.2s; --float-delay: -1s;">
+      <svg class="pixel-sprite" viewBox="0 0 12 12"><use href="#bomb-sprite"/></svg>
+    </div>
+
+    <div class="retro-object tetris tetris-t" style="--float-duration: 5.4s; --float-delay: -1.6s;">
+      <svg viewBox="0 0 90 60">
+        <g fill="#ae5dff" stroke="#d7b5ff" stroke-width="2">
+          <rect x="1" y="1" width="28" height="28" rx="3"/>
+          <rect x="31" y="1" width="28" height="28" rx="3"/>
+          <rect x="61" y="1" width="28" height="28" rx="3"/>
+          <rect x="31" y="31" width="28" height="28" rx="3"/>
+        </g>
+      </svg>
+    </div>
+    <div class="retro-object tetris tetris-s" style="--float-duration: 4.8s; --float-delay: -0.8s;">
+      <svg viewBox="0 0 90 60">
+        <g fill="#55f2c2" stroke="#b8ffe9" stroke-width="2">
+          <rect x="31" y="1" width="28" height="28" rx="3"/>
+          <rect x="61" y="1" width="28" height="28" rx="3"/>
+          <rect x="1" y="31" width="28" height="28" rx="3"/>
+          <rect x="31" y="31" width="28" height="28" rx="3"/>
+        </g>
+      </svg>
+    </div>
+    <div class="retro-object tetris tetris-l" style="--float-duration: 5.8s; --float-delay: -2.4s;">
+      <svg viewBox="0 0 60 90">
+        <g fill="#ff9d00" stroke="#ffd75a" stroke-width="2">
+          <rect x="1" y="1" width="28" height="28" rx="3"/>
+          <rect x="1" y="31" width="28" height="28" rx="3"/>
+          <rect x="1" y="61" width="28" height="28" rx="3"/>
+          <rect x="31" y="61" width="28" height="28" rx="3"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="retro-object pingpong pingpong-one" style="--float-duration: 4.4s; --float-delay: -1.4s;">🏓</div>
+    <div class="retro-object pingpong pingpong-two" style="--float-duration: 5.1s; --float-delay: -0.6s;">🏓</div>
+
+    <div class="retro-object mercenary" style="--float-duration: 5.6s; --float-delay: -1s;">
+      <svg class="mercenary-svg" viewBox="0 0 150 150" aria-hidden="true">
+        <ellipse cx="70" cy="143" rx="36" ry="5" fill="#000000" opacity="0.35"/>
+        <polygon points="52,86 69,91 63,136 46,136" fill="#162535" stroke="#41566b" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="71,91 88,85 97,136 79,136" fill="#1d3142" stroke="#41566b" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="46,130 63,130 65,142 40,142 40,138" fill="#0b1724" stroke="#41566b" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="80,130 97,130 105,142 78,142" fill="#0b1724" stroke="#41566b" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="48,102 64,104 62,114 47,112" fill="#34495c" stroke="#60758a" stroke-width="1" stroke-linejoin="round"/>
+        <polygon points="78,103 92,99 95,111 80,115" fill="#34495c" stroke="#60758a" stroke-width="1" stroke-linejoin="round"/>
+        <polygon points="48,46 83,42 96,62 90,94 70,104 48,92 40,66" fill="#263b4e" stroke="#718398" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="54,52 80,49 88,64 82,82 66,88 50,78" fill="#1a2c3c" stroke="#5f7489" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="55,53 78,50 82,58 52,63" fill="#3c5368" stroke="#60758a" stroke-width="1" stroke-linejoin="round"/>
+        <polygon points="42,50 54,44 60,54 52,66 38,62" fill="#2c4154" stroke="#718398" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="82,44 96,48 104,60 92,68 84,58" fill="#2c4154" stroke="#718398" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="58,82 82,77 80,86 64,92 52,86" fill="#41576b" stroke="#60758a" stroke-width="1" stroke-linejoin="round"/>
+        <ellipse class="merc-core" cx="70" cy="65" rx="4" ry="4" fill="#ff5a36" stroke="#ffb199" stroke-width="1"/>
+        <polygon points="56,14 80,10 92,20 94,38 84,50 60,48 50,36 50,24" fill="#2b3f52" stroke="#7b8da0" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="58,17 79,13 87,20 55,25" fill="#43596d" stroke="#60758a" stroke-width="1" stroke-linejoin="round"/>
+        <polygon class="merc-visor" points="58,25 88,21 90,30 62,36 54,32" fill="#ff5a36" stroke="#ffb199" stroke-width="1" stroke-linejoin="round"/>
+        <polygon points="62,36 86,32 82,46 66,48" fill="#111f2c" stroke="#60758a" stroke-width="1" stroke-linejoin="round"/>
+        <polygon points="66,39 82,36 80,40 67,43" fill="#34495c" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+        <polygon points="42,60 52,66 50,91 38,86 34,70" fill="#22374a" stroke="#60758a" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="38,82 50,86 52,96 40,98 34,90" fill="#111f2c" stroke="#60758a" stroke-width="1" stroke-linejoin="round"/>
+        <g id="mercenary-launcher" transform="rotate(22 96 60)">
+          <polygon points="90,54 102,48 112,60 100,72 88,68" fill="#2c4154" stroke="#718398" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="102,50 116,34 124,40 112,62 100,72" fill="#263b4e" stroke="#718398" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="112,36 122,32 128,40 120,48 112,44" fill="#111f2c" stroke="#60758a" stroke-width="1" stroke-linejoin="round"/>
+          <polygon points="84,58 104,50 114,64 96,76 82,70" fill="#334a5e" stroke="#718398" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="92,54 124,14 136,22 104,64" fill="#1a2a38" stroke="#718398" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="98,52 126,17 131,20 103,57" fill="#41576b" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+          <polygon points="124,14 136,8 143,14 136,22" fill="#0b1724" stroke="#60758a" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="108,38 118,24 124,28 114,42" fill="#0b1724" stroke="#55d6ff" stroke-width="1" stroke-linejoin="round"/>
+          <polygon points="92,70 102,66 98,84 88,82" fill="#111f2c" stroke="#60758a" stroke-width="1" stroke-linejoin="round"/>
+          <ellipse id="mercenary-muzzle" class="muzzle-flash" cx="140" cy="15" rx="5" ry="5" fill="#fff3a6" stroke="#ff9d00" stroke-width="1"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="rocket-launch" id="rocket-launch">
+      <div class="rocket" style="--rocket-delay: -0.3s;"><span class="rocket-body"></span></div>
+      <div class="rocket" style="--rocket-delay: -1.2s;"><span class="rocket-body"></span></div>
+      <div class="rocket" style="--rocket-delay: -2.1s;"><span class="rocket-body"></span></div>
+    </div>
+  </div>
+
   <main>
+    <div class="lan-live-badge" role="status">
+      <span class="lan-live-dot" aria-hidden="true"></span>
+      <span id="lan-badge-text">LAN Party live · April 9 to 11</span>
+    </div>
+
     <p class="eyebrow">LAN @ FH JOANNEUM</p>
 
     <h1 aria-label="This row must not be split!">
       <span aria-hidden="true">This row</span>
       <span class="must-not" aria-hidden="true">must not be</span>
-      <span class="split" aria-hidden="true">split!</span>
+      <span class="split" data-text="split!" aria-hidden="true">split!</span>
     </h1>
 
     <p class="lead">Unser Clan. Unsere Reihe. Keine Trennung.</p>
@@ -371,6 +1057,170 @@
         grid.appendChild(seat);
       });
     });
+
+    // Europe/Berlin is UTC+2 on these dates. The end is exclusive, so all of April 11 is included.
+    const EVENT_START = new Date("2027-04-09T00:00:00+02:00");
+    const EVENT_END = new Date("2027-04-12T00:00:00+02:00");
+    // Test overrides: ?lan-preview=1 forces effects on, ?lan-preview=0 forces them off.
+    const previewParam = new URLSearchParams(window.location.search).get("lan-preview");
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const badgeText = document.getElementById("lan-badge-text");
+    const networkCanvas = document.getElementById("lan-network");
+    const networkContext = networkCanvas.getContext("2d");
+    const rocketLaunch = document.getElementById("rocket-launch");
+    const mercenaryMuzzle = document.getElementById("mercenary-muzzle");
+    let networkFrame = null;
+    let networkNodes = [];
+    let networkWidth = 0;
+    let networkHeight = 0;
+
+    function isLanPartyLive(now = new Date()) {
+      return now >= EVENT_START && now < EVENT_END;
+    }
+
+    function shouldEnableLanEffects(now = new Date()) {
+      if (previewParam === "1") return true;
+      if (previewParam === "0") return false;
+      return isLanPartyLive(now);
+    }
+
+    function resizeNetwork() {
+      if (!networkContext) return;
+
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      networkWidth = window.innerWidth;
+      networkHeight = window.innerHeight;
+      networkCanvas.width = Math.round(networkWidth * ratio);
+      networkCanvas.height = Math.round(networkHeight * ratio);
+      networkCanvas.style.width = networkWidth + "px";
+      networkCanvas.style.height = networkHeight + "px";
+      networkContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      const count = Math.min(80, Math.max(32, Math.floor(networkWidth * networkHeight / 18000)));
+      networkNodes = Array.from({ length: count }, (_, index) => ({
+        x: Math.random() * networkWidth,
+        y: Math.random() * networkHeight,
+        vx: (Math.random() - 0.5) * 0.38,
+        vy: (Math.random() - 0.5) * 0.38,
+        radius: Math.random() * 1.8 + 0.9,
+        color: index % 3 === 0 ? "255, 61, 189" : index % 3 === 1 ? "0, 229, 255" : "53, 167, 255"
+      }));
+    }
+
+    function positionRocketLauncher() {
+      if (!rocketLaunch || !mercenaryMuzzle || !document.body.classList.contains("lan-live") || motionQuery.matches || document.hidden) return;
+
+      const muzzleRect = mercenaryMuzzle.getBoundingClientRect();
+      const startX = muzzleRect.left + muzzleRect.width / 2;
+      const startY = muzzleRect.top + muzzleRect.height / 2;
+      const deltaX = window.innerWidth + 100 - startX;
+      const deltaY = -100 - startY;
+      const distance = Math.hypot(deltaX, deltaY);
+      const angle = Math.atan2(deltaY, deltaX) * 180 / Math.PI;
+
+      rocketLaunch.style.transform = `translate(${startX}px, ${startY}px) rotate(${angle}deg)`;
+      rocketLaunch.style.setProperty("--rocket-distance", `${distance}px`);
+    }
+
+    function drawNetwork() {
+      if (!networkContext || !document.body.classList.contains("lan-live") || motionQuery.matches || document.hidden) {
+        networkFrame = null;
+        return;
+      }
+
+      networkContext.clearRect(0, 0, networkWidth, networkHeight);
+
+      for (let index = 0; index < networkNodes.length; index += 1) {
+        const node = networkNodes[index];
+        node.x += node.vx;
+        node.y += node.vy;
+
+        if (node.x < 0 || node.x > networkWidth) {
+          node.vx *= -1;
+          node.x = Math.max(0, Math.min(networkWidth, node.x));
+        }
+        if (node.y < 0 || node.y > networkHeight) {
+          node.vy *= -1;
+          node.y = Math.max(0, Math.min(networkHeight, node.y));
+        }
+
+        for (let otherIndex = index + 1; otherIndex < networkNodes.length; otherIndex += 1) {
+          const other = networkNodes[otherIndex];
+          const dx = node.x - other.x;
+          const dy = node.y - other.y;
+          const distance = Math.hypot(dx, dy);
+
+          if (distance < 180) {
+            networkContext.beginPath();
+            networkContext.moveTo(node.x, node.y);
+            networkContext.lineTo(other.x, other.y);
+            networkContext.strokeStyle = "rgba(53, 167, 255, " + (1 - distance / 180) * 0.32 + ")";
+            networkContext.lineWidth = 1.2;
+            networkContext.stroke();
+          }
+        }
+
+        networkContext.beginPath();
+        networkContext.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+        networkContext.fillStyle = "rgba(" + node.color + ", 0.9)";
+        networkContext.fill();
+      }
+
+      positionRocketLauncher();
+      networkFrame = window.requestAnimationFrame(drawNetwork);
+    }
+
+    function startNetwork() {
+      if (!networkContext || networkFrame !== null || document.hidden || motionQuery.matches) return;
+      resizeNetwork();
+      networkFrame = window.requestAnimationFrame(drawNetwork);
+    }
+
+    function stopNetwork() {
+      if (networkFrame !== null) {
+        window.cancelAnimationFrame(networkFrame);
+        networkFrame = null;
+      }
+      if (networkContext) {
+        networkContext.clearRect(0, 0, networkWidth, networkHeight);
+      }
+    }
+
+    function updateLanMode() {
+      const now = new Date();
+      const live = shouldEnableLanEffects(now);
+      const previewing = previewParam === "1" && !isLanPartyLive(now);
+      document.body.classList.toggle("lan-live", live);
+
+      if (badgeText) {
+        badgeText.textContent = previewing ? "LAN Party preview · Effects test" : "LAN Party live · April 9 to 11";
+      }
+
+      positionRocketLauncher();
+
+      if (live && !motionQuery.matches && !document.hidden) {
+        startNetwork();
+      } else {
+        stopNetwork();
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      positionRocketLauncher();
+      if (document.body.classList.contains("lan-live") && !motionQuery.matches) {
+        resizeNetwork();
+      }
+    });
+    document.addEventListener("visibilitychange", updateLanMode);
+
+    if (typeof motionQuery.addEventListener === "function") {
+      motionQuery.addEventListener("change", updateLanMode);
+    } else {
+      motionQuery.addListener(updateLanMode);
+    }
+
+    updateLanMode();
+    window.setInterval(updateLanMode, 60000);
   </script>
 </body>
 </html>
