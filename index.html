@@ -542,7 +542,7 @@
   <main>
     <div class="lan-live-badge" role="status">
       <span class="lan-live-dot" aria-hidden="true"></span>
-      LAN Party live · April 9 to 11
+      <span id="lan-badge-text">LAN Party live · April 9 to 11</span>
     </div>
 
     <p class="eyebrow">LAN @ FH JOANNEUM</p>
@@ -608,7 +608,10 @@
     // Europe/Berlin is UTC+2 on these dates. The end is exclusive, so all of April 11 is included.
     const EVENT_START = new Date("2027-04-09T00:00:00+02:00");
     const EVENT_END = new Date("2027-04-12T00:00:00+02:00");
+    // Test overrides: ?lan-preview=1 forces effects on, ?lan-preview=0 forces them off.
+    const previewParam = new URLSearchParams(window.location.search).get("lan-preview");
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const badgeText = document.getElementById("lan-badge-text");
     const networkCanvas = document.getElementById("lan-network");
     const networkContext = networkCanvas.getContext("2d");
     let networkFrame = null;
@@ -618,6 +621,12 @@
 
     function isLanPartyLive(now = new Date()) {
       return now >= EVENT_START && now < EVENT_END;
+    }
+
+    function shouldEnableLanEffects(now = new Date()) {
+      if (previewParam === "1") return true;
+      if (previewParam === "0") return false;
+      return isLanPartyLive(now);
     }
 
     function resizeNetwork() {
@@ -707,8 +716,14 @@
     }
 
     function updateLanMode() {
-      const live = isLanPartyLive();
+      const now = new Date();
+      const live = shouldEnableLanEffects(now);
+      const previewing = previewParam === "1" && !isLanPartyLive(now);
       document.body.classList.toggle("lan-live", live);
+
+      if (badgeText) {
+        badgeText.textContent = previewing ? "LAN Party preview · Effects test" : "LAN Party live · April 9 to 11";
+      }
 
       if (live && !motionQuery.matches && !document.hidden) {
         startNetwork();
