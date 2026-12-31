@@ -34,10 +34,44 @@
       background-size: auto, 42px 42px, 42px 42px, auto;
     }
 
+    #lan-network {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 800ms ease;
+    }
+
     main {
+      position: relative;
+      z-index: 1;
       width: min(1080px, 100%);
       padding: clamp(28px, 5vw, 64px) clamp(18px, 5vw, 64px);
       text-align: center;
+    }
+
+    .lan-live-badge {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 18px;
+      color: #75c7ff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .lan-live-dot {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: #55f2c2;
+      box-shadow: 0 0 12px rgba(85, 242, 194, 0.8);
     }
 
     .eyebrow {
@@ -278,9 +312,195 @@
       }
     }
 
+    body.lan-live {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(112, 72, 255, 0.17), transparent 32rem),
+        radial-gradient(circle at 85% 75%, rgba(0, 229, 255, 0.13), transparent 30rem),
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        #050b16;
+      background-size: auto, auto, 42px 42px, 42px 42px, auto;
+    }
+
+    body.lan-live::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.014) 0,
+        rgba(255, 255, 255, 0.014) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+
+    body.lan-live #lan-network {
+      opacity: 0.72;
+    }
+
+    body.lan-live .lan-live-badge {
+      display: inline-flex;
+    }
+
+    body.lan-live .lan-live-dot {
+      animation: lan-badge-pulse 1.8s ease-in-out infinite;
+    }
+
+    body.lan-live .eyebrow::before {
+      background: #55f2c2;
+      box-shadow: 0 0 18px rgba(85, 242, 194, 0.9);
+    }
+
+    body.lan-live h1 .split {
+      position: relative;
+      animation: lan-title-glow 3.2s ease-in-out infinite;
+    }
+
+    body.lan-live h1 .split::before,
+    body.lan-live h1 .split::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.lan-live h1 .split::before {
+      color: #00e5ff;
+      animation: lan-glitch-cyan 5s steps(1, end) infinite;
+    }
+
+    body.lan-live h1 .split::after {
+      color: #ff3dbd;
+      animation: lan-glitch-magenta 5s steps(1, end) infinite;
+    }
+
+    body.lan-live .seat-panel {
+      border-color: rgba(53, 167, 255, 0.5);
+      animation: lan-panel-glow 3.6s ease-in-out infinite;
+    }
+
+    body.lan-live .seat-panel::after {
+      content: "";
+      position: absolute;
+      z-index: 5;
+      top: -35%;
+      right: 0;
+      left: 0;
+      height: 28%;
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        transparent,
+        rgba(117, 199, 255, 0.04) 35%,
+        rgba(117, 199, 255, 0.16) 50%,
+        rgba(117, 199, 255, 0.04) 65%,
+        transparent
+      );
+      animation: lan-panel-scan 4.8s linear infinite;
+    }
+
+    body.lan-live .seat-row .seat:nth-child(-n+6) {
+      animation: move-left 5.6s ease-in-out infinite, lan-seat-rgb 4.8s linear infinite;
+    }
+
+    body.lan-live .seat-row .seat:nth-child(n+7) {
+      animation: move-right 5.6s ease-in-out infinite, lan-seat-rgb 4.8s linear infinite;
+    }
+
+    @keyframes lan-badge-pulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 10px rgba(85, 242, 194, 0.55);
+      }
+      50% {
+        transform: scale(1.35);
+        box-shadow: 0 0 22px rgba(85, 242, 194, 0.95);
+      }
+    }
+
+    @keyframes lan-title-glow {
+      0%, 100% { text-shadow: 0 0 34px rgba(57, 169, 255, 0.3); }
+      50% { text-shadow: 0 0 54px rgba(0, 229, 255, 0.62), 0 0 80px rgba(255, 61, 189, 0.2); }
+    }
+
+    @keyframes lan-glitch-cyan {
+      0%, 88%, 92%, 100% {
+        opacity: 0;
+        transform: translate(0);
+        clip-path: inset(0);
+      }
+      89% {
+        opacity: 0.65;
+        transform: translate(-5px, 1px);
+        clip-path: inset(12% 0 58% 0);
+      }
+      90% {
+        opacity: 0.45;
+        transform: translate(4px, -1px);
+        clip-path: inset(62% 0 8% 0);
+      }
+      91% {
+        opacity: 0.6;
+        transform: translate(-2px, 0);
+        clip-path: inset(38% 0 32% 0);
+      }
+    }
+
+    @keyframes lan-glitch-magenta {
+      0%, 88%, 92%, 100% {
+        opacity: 0;
+        transform: translate(0);
+        clip-path: inset(0);
+      }
+      89% {
+        opacity: 0.5;
+        transform: translate(5px, -1px);
+        clip-path: inset(55% 0 15% 0);
+      }
+      90% {
+        opacity: 0.65;
+        transform: translate(-4px, 1px);
+        clip-path: inset(18% 0 55% 0);
+      }
+      91% {
+        opacity: 0.45;
+        transform: translate(2px, 0);
+        clip-path: inset(72% 0 4% 0);
+      }
+    }
+
+    @keyframes lan-panel-glow {
+      0%, 100% {
+        box-shadow: 0 0 28px rgba(21, 157, 255, 0.12), 0 24px 80px rgba(0, 0, 0, 0.28);
+      }
+      50% {
+        box-shadow: 0 0 58px rgba(112, 72, 255, 0.28), 0 24px 80px rgba(0, 0, 0, 0.28);
+      }
+    }
+
+    @keyframes lan-panel-scan {
+      from { transform: translateY(0); }
+      to { transform: translateY(560%); }
+    }
+
+    @keyframes lan-seat-rgb {
+      0%, 100% { filter: hue-rotate(0deg) brightness(1); }
+      35% { filter: hue-rotate(45deg) brightness(1.25); }
+      70% { filter: hue-rotate(-35deg) brightness(1.1); }
+    }
+
     @media (max-width: 480px) {
       .panel-meta {
         font-size: 0.54rem;
+      }
+
+      .lan-live-badge {
+        font-size: 0.58rem;
+        letter-spacing: 0.13em;
       }
 
       @keyframes move-left {
@@ -307,17 +527,30 @@
         transform: scaleX(1);
         opacity: 1;
       }
+
+      body.lan-live .seat-panel::after,
+      body.lan-live h1 .split::before,
+      body.lan-live h1 .split::after {
+        display: none;
+      }
     }
   </style>
 </head>
 <body>
+  <canvas id="lan-network" aria-hidden="true"></canvas>
+
   <main>
+    <div class="lan-live-badge" role="status">
+      <span class="lan-live-dot" aria-hidden="true"></span>
+      LAN Party live · April 9 to 11
+    </div>
+
     <p class="eyebrow">LAN @ FH JOANNEUM</p>
 
     <h1 aria-label="This row must not be split!">
       <span aria-hidden="true">This row</span>
       <span class="must-not" aria-hidden="true">must not be</span>
-      <span class="split" aria-hidden="true">split!</span>
+      <span class="split" data-text="split!" aria-hidden="true">split!</span>
     </h1>
 
     <p class="lead">Unser Clan. Unsere Reihe. Keine Trennung.</p>
@@ -371,6 +604,134 @@
         grid.appendChild(seat);
       });
     });
+
+    // Europe/Berlin is UTC+2 on these dates. The end is exclusive, so all of April 11 is included.
+    const EVENT_START = new Date("2027-04-09T00:00:00+02:00");
+    const EVENT_END = new Date("2027-04-12T00:00:00+02:00");
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const networkCanvas = document.getElementById("lan-network");
+    const networkContext = networkCanvas.getContext("2d");
+    let networkFrame = null;
+    let networkNodes = [];
+    let networkWidth = 0;
+    let networkHeight = 0;
+
+    function isLanPartyLive(now = new Date()) {
+      return now >= EVENT_START && now < EVENT_END;
+    }
+
+    function resizeNetwork() {
+      if (!networkContext) return;
+
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      networkWidth = window.innerWidth;
+      networkHeight = window.innerHeight;
+      networkCanvas.width = Math.round(networkWidth * ratio);
+      networkCanvas.height = Math.round(networkHeight * ratio);
+      networkCanvas.style.width = networkWidth + "px";
+      networkCanvas.style.height = networkHeight + "px";
+      networkContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      const count = Math.min(64, Math.max(24, Math.floor(networkWidth * networkHeight / 22000)));
+      networkNodes = Array.from({ length: count }, (_, index) => ({
+        x: Math.random() * networkWidth,
+        y: Math.random() * networkHeight,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: (Math.random() - 0.5) * 0.22,
+        radius: Math.random() * 1.4 + 0.6,
+        color: index % 3 === 0 ? "255, 61, 189" : index % 3 === 1 ? "0, 229, 255" : "53, 167, 255"
+      }));
+    }
+
+    function drawNetwork() {
+      if (!networkContext || !document.body.classList.contains("lan-live") || motionQuery.matches || document.hidden) {
+        networkFrame = null;
+        return;
+      }
+
+      networkContext.clearRect(0, 0, networkWidth, networkHeight);
+
+      for (let index = 0; index < networkNodes.length; index += 1) {
+        const node = networkNodes[index];
+        node.x += node.vx;
+        node.y += node.vy;
+
+        if (node.x < 0 || node.x > networkWidth) {
+          node.vx *= -1;
+          node.x = Math.max(0, Math.min(networkWidth, node.x));
+        }
+        if (node.y < 0 || node.y > networkHeight) {
+          node.vy *= -1;
+          node.y = Math.max(0, Math.min(networkHeight, node.y));
+        }
+
+        for (let otherIndex = index + 1; otherIndex < networkNodes.length; otherIndex += 1) {
+          const other = networkNodes[otherIndex];
+          const dx = node.x - other.x;
+          const dy = node.y - other.y;
+          const distance = Math.hypot(dx, dy);
+
+          if (distance < 150) {
+            networkContext.beginPath();
+            networkContext.moveTo(node.x, node.y);
+            networkContext.lineTo(other.x, other.y);
+            networkContext.strokeStyle = "rgba(53, 167, 255, " + (1 - distance / 150) * 0.18 + ")";
+            networkContext.lineWidth = 1;
+            networkContext.stroke();
+          }
+        }
+
+        networkContext.beginPath();
+        networkContext.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+        networkContext.fillStyle = "rgba(" + node.color + ", 0.65)";
+        networkContext.fill();
+      }
+
+      networkFrame = window.requestAnimationFrame(drawNetwork);
+    }
+
+    function startNetwork() {
+      if (!networkContext || networkFrame !== null || document.hidden || motionQuery.matches) return;
+      resizeNetwork();
+      networkFrame = window.requestAnimationFrame(drawNetwork);
+    }
+
+    function stopNetwork() {
+      if (networkFrame !== null) {
+        window.cancelAnimationFrame(networkFrame);
+        networkFrame = null;
+      }
+      if (networkContext) {
+        networkContext.clearRect(0, 0, networkWidth, networkHeight);
+      }
+    }
+
+    function updateLanMode() {
+      const live = isLanPartyLive();
+      document.body.classList.toggle("lan-live", live);
+
+      if (live && !motionQuery.matches && !document.hidden) {
+        startNetwork();
+      } else {
+        stopNetwork();
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      if (document.body.classList.contains("lan-live") && !motionQuery.matches) {
+        resizeNetwork();
+      }
+    });
+    document.addEventListener("visibilitychange", updateLanMode);
+
+    if (typeof motionQuery.addEventListener === "function") {
+      motionQuery.addEventListener("change", updateLanMode);
+    } else {
+      motionQuery.addListener(updateLanMode);
+    }
+
+    updateLanMode();
+    window.setInterval(updateLanMode, 60000);
   </script>
 </body>
 </html>
