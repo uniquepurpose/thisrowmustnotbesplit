@@ -45,6 +45,65 @@
       transition: opacity 800ms ease;
     }
 
+    .lan-toggle {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid rgba(151, 180, 207, 0.35);
+      border-radius: 8px;
+      background: rgba(7, 17, 31, 0.88);
+      color: #f4f7fb;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .lan-toggle:hover {
+      border-color: #75c7ff;
+      background: rgba(16, 35, 55, 0.95);
+    }
+
+    .lan-toggle:focus-visible {
+      outline: 2px solid #75c7ff;
+      outline-offset: 3px;
+    }
+
+    body.lan-live .lan-toggle {
+      border-color: rgba(85, 242, 194, 0.75);
+      box-shadow: 0 0 14px rgba(85, 242, 194, 0.28);
+    }
+
+    .lan-toggle-icon {
+      position: relative;
+      display: inline-block;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .lan-toggle-icon::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: -4px;
+      width: calc(100% + 8px);
+      height: 2px;
+      border-radius: 2px;
+      background: #ff6670;
+      box-shadow: 0 0 0 1px rgba(7, 17, 31, 0.75);
+      transform: translateY(-50%) rotate(-45deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lan-toggle[aria-pressed="false"] .lan-toggle-icon::after {
+      opacity: 1;
+    }
+
     main {
       position: relative;
       z-index: 2;
@@ -875,6 +934,10 @@
 <body>
   <canvas id="lan-network" aria-hidden="true"></canvas>
 
+  <button class="lan-toggle" id="lan-toggle" type="button" aria-pressed="false" aria-label="Enable LAN party effects" title="Enable LAN party effects">
+    <span class="lan-toggle-icon" aria-hidden="true">🎮</span>
+  </button>
+
   <div class="retro-layer" aria-hidden="true">
     <svg class="sprite-defs" aria-hidden="true" width="0" height="0">
       <defs>
@@ -1061,10 +1124,11 @@
     // Europe/Berlin is UTC+2 on these dates. The end is exclusive, so all of April 11 is included.
     const EVENT_START = new Date("2027-04-09T00:00:00+02:00");
     const EVENT_END = new Date("2027-04-12T00:00:00+02:00");
-    // Test overrides: ?lan-preview=1 forces effects on, ?lan-preview=0 forces them off.
+    // URL overrides help with testing. A button choice overrides both until the page is reloaded.
     const previewParam = new URLSearchParams(window.location.search).get("lan-preview");
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const badgeText = document.getElementById("lan-badge-text");
+    const lanToggle = document.getElementById("lan-toggle");
     const networkCanvas = document.getElementById("lan-network");
     const networkContext = networkCanvas.getContext("2d");
     const rocketLaunch = document.getElementById("rocket-launch");
@@ -1073,12 +1137,14 @@
     let networkNodes = [];
     let networkWidth = 0;
     let networkHeight = 0;
+    let manualLanPreference = null;
 
     function isLanPartyLive(now = new Date()) {
       return now >= EVENT_START && now < EVENT_END;
     }
 
     function shouldEnableLanEffects(now = new Date()) {
+      if (manualLanPreference !== null) return manualLanPreference;
       if (previewParam === "1") return true;
       if (previewParam === "0") return false;
       return isLanPartyLive(now);
@@ -1186,14 +1252,31 @@
       }
     }
 
+    function updateLanToggle(live) {
+      if (!lanToggle) return;
+      const label = live ? "Disable LAN party effects" : "Enable LAN party effects";
+      lanToggle.setAttribute("aria-pressed", String(live));
+      lanToggle.setAttribute("aria-label", label);
+      lanToggle.title = label;
+    }
+
     function updateLanMode() {
       const now = new Date();
+      const eventLive = isLanPartyLive(now);
       const live = shouldEnableLanEffects(now);
-      const previewing = previewParam === "1" && !isLanPartyLive(now);
+      const manualPreview = live && !eventLive && manualLanPreference === true;
+      const urlPreview = live && !eventLive && !manualPreview && previewParam === "1";
       document.body.classList.toggle("lan-live", live);
+      updateLanToggle(live);
 
       if (badgeText) {
-        badgeText.textContent = previewing ? "LAN Party preview · Effects test" : "LAN Party live · April 9 to 11";
+        if (manualPreview) {
+          badgeText.textContent = "LAN Party mode · Manual";
+        } else if (urlPreview) {
+          badgeText.textContent = "LAN Party preview · Effects test";
+        } else {
+          badgeText.textContent = "LAN Party live · April 9 to 11";
+        }
       }
 
       positionRocketLauncher();
@@ -1203,6 +1286,13 @@
       } else {
         stopNetwork();
       }
+    }
+
+    if (lanToggle) {
+      lanToggle.addEventListener("click", () => {
+        manualLanPreference = !document.body.classList.contains("lan-live");
+        updateLanMode();
+      });
     }
 
     window.addEventListener("resize", () => {
