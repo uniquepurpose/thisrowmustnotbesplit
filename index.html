@@ -688,43 +688,46 @@
     .rocket {
       position: absolute;
       left: 0;
-      top: -9px;
+      top: -13px;
       width: 56px;
-      height: 18px;
+      height: 26px;
       opacity: 0;
-      animation: rocket-flight 1.65s linear var(--rocket-delay, 0s) infinite;
+      animation: rocket-flight 2s linear var(--rocket-delay, 0s) infinite;
       will-change: transform, opacity;
     }
 
     .rocket-body {
       position: absolute;
       inset: 0;
-      clip-path: polygon(0 25%, 72% 25%, 100% 50%, 72% 75%, 0 75%);
-      background: linear-gradient(90deg, #7a1f12, #ff5a1f 35%, #ffd75a 75%, #ffffff);
-      filter: drop-shadow(0 0 8px #ff7b00);
+      clip-path: polygon(0 20%, 62% 10%, 84% 16%, 100% 50%, 84% 84%, 62% 90%, 0 80%);
+      background:
+        radial-gradient(circle at 84% 50%, #ffffff 0%, #fff3b0 20%, #ffd75a 38%, rgba(255, 157, 0, 0) 70%),
+        linear-gradient(90deg, #7a1f12, #ff5a1f 42%, #ff9d00 78%, #ffd75a);
+      filter: drop-shadow(0 0 8px #ff7b00) drop-shadow(0 0 18px rgba(255, 90, 0, 0.75));
     }
 
     .rocket::before {
       content: "";
       position: absolute;
-      right: calc(100% - 6px);
-      top: 6px;
-      width: 84px;
-      height: 6px;
-      background: linear-gradient(to left, rgba(255, 177, 64, 0.85), rgba(255, 90, 30, 0.25) 45%, transparent);
-      filter: blur(1.5px);
+      right: calc(100% - 8px);
+      top: 7px;
+      width: 104px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(to left, rgba(255, 177, 64, 0.8), rgba(160, 150, 145, 0.42) 42%, rgba(100, 110, 120, 0.16) 72%, transparent);
+      filter: blur(2px);
     }
 
     .rocket::after {
       content: "";
       position: absolute;
-      left: -12px;
-      top: 3px;
-      width: 18px;
-      height: 12px;
+      left: -14px;
+      top: 2px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
-      background: #fff3b0;
-      box-shadow: 0 0 16px #ff9d00;
+      background: radial-gradient(circle, #fff3b0 0%, #ffd75a 28%, #ff7b00 58%, rgba(255, 90, 0, 0) 100%);
+      box-shadow: 0 0 18px #ff9d00;
       animation: exhaust-flicker 0.12s steps(2, end) infinite;
     }
 
@@ -983,9 +986,9 @@
     </div>
 
     <div class="rocket-launch" id="rocket-launch">
-      <div class="rocket" style="--rocket-delay: -0.15s;"><span class="rocket-body"></span></div>
-      <div class="rocket" style="--rocket-delay: -0.7s;"><span class="rocket-body"></span></div>
-      <div class="rocket" style="--rocket-delay: -1.25s;"><span class="rocket-body"></span></div>
+      <div class="rocket" style="--rocket-delay: -0.2s;"><span class="rocket-body"></span></div>
+      <div class="rocket" style="--rocket-delay: -0.85s;"><span class="rocket-body"></span></div>
+      <div class="rocket" style="--rocket-delay: -1.5s;"><span class="rocket-body"></span></div>
     </div>
   </div>
 
