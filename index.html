@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>This row must not be split!</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #07111f;
+      color: #f4f7fb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(21, 157, 255, 0.12), transparent 34rem),
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        #07111f;
+      background-size: auto, 42px 42px, 42px 42px, auto;
+    }
+
+    main {
+      width: min(1080px, 100%);
+      padding: clamp(28px, 5vw, 64px) clamp(18px, 5vw, 64px);
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 clamp(22px, 4vw, 36px);
+      color: #9fb3c8;
+      font-size: clamp(0.66rem, 1.5vw, 0.78rem);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      flex: 0 0 auto;
+      background: #35a7ff;
+      box-shadow: 0 0 18px rgba(53, 167, 255, 0.9);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(3.25rem, 11vw, 8.5rem);
+      font-weight: 900;
+      letter-spacing: -0.065em;
+      line-height: 0.82;
+      text-transform: uppercase;
+    }
+
+    h1 span {
+      display: block;
+    }
+
+    h1 .must-not {
+      margin: 0.3em 0 0.24em;
+      color: #a9b7c6;
+      font-size: 0.43em;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      line-height: 1;
+    }
+
+    h1 .split {
+      color: #39a9ff;
+      text-shadow: 0 0 42px rgba(57, 169, 255, 0.28);
+    }
+
+    .lead {
+      margin: clamp(22px, 4vw, 32px) 0 0;
+      color: #b7c5d4;
+      font-size: clamp(0.95rem, 2vw, 1.12rem);
+    }
+
+    .seat-panel {
+      --seat: clamp(18px, 4vw, 34px);
+      --gap: clamp(4px, 1vw, 9px);
+      position: relative;
+      max-width: 820px;
+      margin: clamp(32px, 6vw, 52px) auto 0;
+      padding: clamp(20px, 4vw, 32px);
+      overflow: hidden;
+      border: 1px solid rgba(151, 180, 207, 0.18);
+      background: rgba(10, 25, 42, 0.82);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+    }
+
+    .panel-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: clamp(20px, 4vw, 30px);
+      color: #71879c;
+      font-size: 0.62rem;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+    }
+
+    .panel-meta span:last-child {
+      color: #75c7ff;
+    }
+
+    .upper-grid,
+    .seat-row {
+      display: grid;
+      grid-template-columns: repeat(12, var(--seat));
+      gap: var(--gap);
+      justify-content: center;
+    }
+
+    .upper-grid {
+      gap: calc(var(--gap) * 1.35) var(--gap);
+      margin-bottom: clamp(22px, 4vw, 32px);
+      opacity: 0.48;
+    }
+
+    .seat {
+      display: block;
+      width: var(--seat);
+      height: var(--seat);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 3px;
+      background: #334255;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.24);
+    }
+
+    .seat.occupied {
+      border-color: rgba(255, 125, 135, 0.16);
+      background: #62282f;
+    }
+
+    .seat.free {
+      background: #8996a8;
+    }
+
+    .row-stage {
+      position: relative;
+      padding: clamp(20px, 4vw, 28px) 0 24px;
+      border-top: 1px solid rgba(151, 180, 207, 0.14);
+    }
+
+    .seat-row {
+      position: relative;
+      z-index: 2;
+    }
+
+    .seat.clan {
+      border-color: #75c7ff;
+      background: #159dff;
+      box-shadow:
+        0 0 14px rgba(21, 157, 255, 0.38),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .seat-row .seat:nth-child(-n+6) {
+      animation: move-left 5.6s ease-in-out infinite;
+    }
+
+    .seat-row .seat:nth-child(n+7) {
+      animation: move-right 5.6s ease-in-out infinite;
+    }
+
+    .split-line {
+      position: absolute;
+      z-index: 4;
+      top: 4px;
+      bottom: 12px;
+      left: 50%;
+      border-left: 2px dashed #ff6670;
+      opacity: 0;
+      animation: split-line 5.6s ease-in-out infinite;
+    }
+
+    .split-line span {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      padding: 4px 7px;
+      transform: translate(-50%, -100%);
+      background: #ff6670;
+      color: #07111f;
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+    }
+
+    .protect-line {
+      position: absolute;
+      z-index: 3;
+      right: 8%;
+      bottom: 10px;
+      left: 8%;
+      height: 3px;
+      transform: scaleX(0.2);
+      transform-origin: center;
+      background: #39a9ff;
+      box-shadow: 0 0 18px rgba(57, 169, 255, 0.85);
+      opacity: 0;
+      animation: protect-row 5.6s ease-in-out infinite;
+    }
+
+    .protect-line::after {
+      content: "ROW LOCKED";
+      position: absolute;
+      right: 0;
+      bottom: 9px;
+      color: #75c7ff;
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.17em;
+    }
+
+    .caption {
+      margin: 18px 0 0;
+      color: #91a5b9;
+      font-size: clamp(0.62rem, 1.5vw, 0.72rem);
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+    }
+
+    .footer {
+      margin: clamp(22px, 4vw, 30px) 0 0;
+      color: #60768b;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    ::selection {
+      background: #159dff;
+      color: #07111f;
+    }
+
+    @keyframes move-left {
+      0%, 18%, 76%, 100% { transform: translateX(0); }
+      34%, 56% { transform: translateX(-18px); }
+    }
+
+    @keyframes move-right {
+      0%, 18%, 76%, 100% { transform: translateX(0); }
+      34%, 56% { transform: translateX(18px); }
+    }
+
+    @keyframes split-line {
+      0%, 16%, 76%, 100% { opacity: 0; }
+      26%, 60% { opacity: 1; }
+    }
+
+    @keyframes protect-row {
+      0%, 56%, 94%, 100% {
+        transform: scaleX(0.2);
+        opacity: 0;
+      }
+      68%, 84% {
+        transform: scaleX(1);
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .panel-meta {
+        font-size: 0.54rem;
+      }
+
+      @keyframes move-left {
+        0%, 18%, 76%, 100% { transform: translateX(0); }
+        34%, 56% { transform: translateX(-10px); }
+      }
+
+      @keyframes move-right {
+        0%, 18%, 76%, 100% { transform: translateX(0); }
+        34%, 56% { transform: translateX(10px); }
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+      }
+
+      .split-line {
+        display: none;
+      }
+
+      .protect-line {
+        transform: scaleX(1);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">LAN @ FH JOANNEUM</p>
+
+    <h1 aria-label="This row must not be split!">
+      <span aria-hidden="true">This row</span>
+      <span class="must-not" aria-hidden="true">must not be</span>
+      <span class="split" aria-hidden="true">split!</span>
+    </h1>
+
+    <p class="lead">Unser Clan. Unsere Reihe. Keine Trennung.</p>
+
+    <section class="seat-panel" aria-label="Animierter Sitzplan: Die Clan-Reihe wird durch eine Schutzlinie zusammengehalten.">
+      <div class="panel-meta" aria-hidden="true">
+        <span>Sitzplan</span>
+        <span>Clan-Bereich</span>
+      </div>
+
+      <div class="upper-grid" id="upper-grid" aria-hidden="true"></div>
+
+      <div class="row-stage" aria-hidden="true">
+        <div class="seat-row">
+          <span class="seat clan"></span>
+          <span class="seat clan"></span>
+          <span class="seat clan"></span>
+          <span class="seat clan"></span>
+          <span class="seat clan"></span>
+          <span class="seat clan"></span>
+          <span class="seat clan"></span>
+          <span class="seat clan"></span>
+          <span class="seat clan"></span>
+          <span class="seat clan"></span>
+          <span class="seat clan"></span>
+          <span class="seat clan"></span>
+        </div>
+        <div class="split-line"><span>SPLIT</span></div>
+        <div class="protect-line"></div>
+      </div>
+
+      <p class="caption">Unser Clan bleibt zusammen.</p>
+    </section>
+
+    <p class="footer">This Row Must Not Be Split · LAN-Party-Clan | <a href="https://fhlan.info">LAN @ FH JOANNEUM · fhlan.info</a></p>
+  </main>
+
+  <script>
+    const patterns = [
+      ["free", "occupied", "occupied", "free", "occupied", "occupied", "free", "occupied", "occupied", "free", "occupied", "occupied"],
+      ["occupied", "occupied", "free", "occupied", "occupied", "free", "occupied", "occupied", "free", "occupied", "occupied", "free"],
+      ["free", "occupied", "occupied", "occupied", "free", "occupied", "occupied", "free", "occupied", "occupied", "free", "occupied"]
+    ];
+
+    const grid = document.getElementById("upper-grid");
+
+    patterns.forEach((pattern) => {
+      pattern.forEach((type) => {
+        const seat = document.createElement("span");
+        seat.className = "seat " + type;
+        grid.appendChild(seat);
+      });
+    });
+  </script>
+</body>
+</html>
